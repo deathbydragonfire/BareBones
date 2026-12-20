@@ -57,6 +57,10 @@ namespace DicePoker.Unity
         [Tooltip("Share of the throw spent in the air before the first hit.")]
         [SerializeField, Range(0.1f, 0.6f)] float flightShare = 0.3f;
 
+        [Header("Hop")]
+        [Tooltip("Seconds for a hop: up, across and down again (see HopClearHeight).")]
+        [SerializeField] float hopDuration = 0.55f;
+
         [Header("Hidden look")]
         [Tooltip("Colour of a hidden die: no pips, so its face can't be read.")]
         [SerializeField] Color hiddenColor = new Color(0.16f, 0.12f, 0.09f);
@@ -67,6 +71,7 @@ namespace DicePoker.Unity
         Vector3 restPosition;
         float baseYaw;
         Coroutine rolling;
+        Coroutine hopping;
         MaterialPropertyBlock hiddenBlock;
         bool offTable;
         bool held;
@@ -78,6 +83,17 @@ namespace DicePoker.Unity
         public bool IsHeld => held;
         /// <summary>True while the die is drawn blank (see <see cref="SetHidden"/>).</summary>
         public bool IsHidden { get; private set; }
+        /// <summary>
+        /// Height (in the parent's space) the die's centre rises to when it moves a long way, so it clears things on the
+        /// table such as a DM screen: when its rest position changes across the table, and when it's picked up to be
+        /// thrown again. 0 turns hopping off, so the die just slides.
+        /// </summary>
+        public float HopClearHeight { get; set; }
+        /// <summary>
+        /// Says whether a move between two points (in the parent's space) crosses something the die must hop over.
+        /// Null means nothing is in the way.
+        /// </summary>
+        public Func<Vector3, Vector3, bool> HopNeeded { get; set; }
         /// <summary>Fired when a roll finishes, with the value now face up.</summary>
         public event Action<DieView, int> RollFinished;
 
@@ -91,7 +107,7 @@ namespace DicePoker.Unity
         void Update()
         {
             // Between rolls, glide to the rest position (after a throw lands, or when a die is locked and slides forward).
-            if (IsRolling || offTable || held) return;
+            if (IsRolling || offTable || held || hopping != null) return;
             float k = 1f - Mathf.Exp(-slideSharpness * Time.deltaTime);
             transform.localPosition = Vector3.Lerp(transform.localPosition, restPosition, k);
         }
@@ -108,12 +124,63 @@ namespace DicePoker.Unity
 
         /// <summary>
         /// Where the die rests between rolls, in the parent's space. Rolls hop up from and land back here.
-        /// With <paramref name="moveNow"/> false the die slides there smoothly.
+        /// With <paramref name="moveNow"/> false the die slides there smoothly, or hops there (see
+        /// <see cref="HopNeeded"/>) when the way there crosses a screen.
         /// </summary>
         public void SetRestPosition(Vector3 localPosition, bool moveNow = true)
         {
+            Vector3 previous = restPosition;
             restPosition = localPosition;
-            if (moveNow && !IsRolling) transform.localPosition = localPosition;
+            if (moveNow)
+            {
+                if (!IsRolling)
+                {
+                    StopHop();
+                    transform.localPosition = localPosition;
+                }
+                return;
+            }
+            if (!IsRolling && !held && !offTable && ShouldHop(previous, localPosition))
+            {
+                StopHop();
+                hopping = StartCoroutine(HopRoutine(transform.localPosition));
+            }
+        }
+
+        bool ShouldHop(Vector3 a, Vector3 b) => HopClearHeight > 0f && HopNeeded != null && HopNeeded(a, b);
+
+        /// <summary>
+        /// A point on a hop from <paramref name="a"/> to <paramref name="b"/> at progress <paramref name="u"/> (0..1):
+        /// it goes up first, crosses while high (at least 94% of the way to HopClearHeight), then comes down.
+        /// </summary>
+        Vector3 HopPosition(Vector3 a, Vector3 b, float u)
+        {
+            float across = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.75f, u));
+            float k = 2f * u - 1f;
+            float lift = 1f - k * k * k * k;
+            Vector3 flat = Vector3.Lerp(a, b, across);
+            float baseY = Mathf.Lerp(a.y, b.y, across);
+            flat.y = Mathf.Lerp(baseY, Mathf.Max(HopClearHeight, baseY), lift);
+            return flat;
+        }
+
+        IEnumerator HopRoutine(Vector3 start)
+        {
+            // Aims at restPosition as it is each frame, so the hover lift still applies at the end.
+            for (float t = 0f; t < hopDuration; t += Time.deltaTime)
+            {
+                transform.localPosition = HopPosition(start, restPosition, t / hopDuration);
+                yield return null;
+            }
+            transform.localPosition = restPosition;
+            hopping = null;
+        }
+
+        void StopHop()
+        {
+            if (hopping == null) return;
+            StopCoroutine(hopping);
+            hopping = null;
         }
 
         /// <summary>
@@ -173,7 +240,17 @@ namespace DicePoker.Unity
         }
 
         /// <summary>Lets a thrown die that has landed slide to its rest position.</summary>
-        public void Release() => held = false;
+        public void Release()
+        {
+            if (!held) return;
+            held = false;
+            // Its place may have moved across a screen while it waited (e.g. at the showdown).
+            if (!IsRolling && !offTable && ShouldHop(transform.localPosition, restPosition))
+            {
+                StopHop();
+                hopping = StartCoroutine(HopRoutine(transform.localPosition));
+            }
+        }
 
         /// <summary>Puts the die out of sight, off the table at <paramref name="localPosition"/>, until it's next thrown.</summary>
         public void PutAway(Vector3 localPosition)
@@ -267,11 +344,23 @@ namespace DicePoker.Unity
             if (!offTable)
             {
                 Vector3 start = transform.localPosition;
-                for (float t = 0f; t < pickUpDuration; t += Time.deltaTime)
+                if (ShouldHop(start, from))
                 {
-                    float u = Mathf.SmoothStep(0f, 1f, t / pickUpDuration);
-                    transform.localPosition = Vector3.Lerp(start, from, u) + Vector3.up * (0.08f * Mathf.Sin(u * Mathf.PI));
-                    yield return null;
+                    // A die out in the middle goes back over the screen.
+                    for (float t = 0f; t < hopDuration; t += Time.deltaTime)
+                    {
+                        transform.localPosition = HopPosition(start, from, t / hopDuration);
+                        yield return null;
+                    }
+                }
+                else
+                {
+                    for (float t = 0f; t < pickUpDuration; t += Time.deltaTime)
+                    {
+                        float u = Mathf.SmoothStep(0f, 1f, t / pickUpDuration);
+                        transform.localPosition = Vector3.Lerp(start, from, u) + Vector3.up * (0.08f * Mathf.Sin(u * Mathf.PI));
+                        yield return null;
+                    }
                 }
             }
             SetVisible(false);
@@ -355,6 +444,7 @@ namespace DicePoker.Unity
 
         void StopRoll()
         {
+            StopHop();
             held = false;
             if (rolling == null) return;
             StopCoroutine(rolling);

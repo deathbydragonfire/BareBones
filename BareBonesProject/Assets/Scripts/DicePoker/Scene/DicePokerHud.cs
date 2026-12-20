@@ -31,7 +31,7 @@ public class DicePokerHud : MonoBehaviour
     [SerializeField] Color callColor = new Color(0.22f, 0.5f, 0.3f, 1f);
     [Tooltip("Bet / Raise: the aggressive choice.")]
     [SerializeField] Color raiseColor = new Color(0.85f, 0.55f, 0.16f, 1f);
-    [Tooltip("The small helper buttons for the bet size (−, +, ½ Pot, Pot, All in).")]
+    [Tooltip("The small helper buttons for the bet size (−, +, Pot, All in).")]
     [SerializeField] Color chipColor = new Color(0.32f, 0.25f, 0.19f, 1f);
     [Tooltip("Background of the bet-size group.")]
     [SerializeField] Color groupColor = new Color(0.15f, 0.11f, 0.08f, 0.95f);
@@ -39,7 +39,7 @@ public class DicePokerHud : MonoBehaviour
     Font font;
     Text toastText;
     RectTransform startBar, betBar, lockBar, nextBar, raiseGroup;
-    Button foldButton, checkCallButton, minusButton, plusButton, halfPotButton, potButton, allInButton, raiseButton;
+    Button foldButton, checkCallButton, minusButton, plusButton, potButton, allInButton, raiseButton;
     Button lockButton, nextButton;
     Text checkCallLabel, amountLabel, raiseLabel, lockLabel, nextLabel;
     CanvasGroup toastGroup;
@@ -208,9 +208,10 @@ public class DicePokerHud : MonoBehaviour
         raiseGroup = Group(betBar, "Raise group", vertical: false, spacing: 12, padding: 10, groupColor);
         var sizing = Group(raiseGroup, "Bet size", vertical: true, spacing: 8, padding: 0, null);
         var presets = Group(sizing, "Presets", vertical: false, spacing: 8, padding: 0, null);
-        halfPotButton = AddButton(presets, "½ Pot", 86, () => SetAmount(Mathf.RoundToInt(game.PlayerView.Pot / 2f)), out _, chipColor, height: 38, fontSize: 19);
-        potButton = AddButton(presets, "Pot", 86, () => SetAmount(game.PlayerView.Pot), out _, chipColor, height: 38, fontSize: 19);
-        allInButton = AddButton(presets, "All in", 86, () => SetAmount(game.PlayerLegal.MaxRaise), out _, chipColor, height: 38, fontSize: 19);
+        // Half the pot is already the starting amount, so only the bigger presets get buttons.
+        // Two presets of 134 + 8 spacing span the stepper below (70 + 120 + 70 + 2 × 8).
+        potButton = AddButton(presets, "Pot", 134, () => SetAmount(game.PlayerView.Pot), out _, chipColor, height: 38, fontSize: 19);
+        allInButton = AddButton(presets, "All in", 134, () => SetAmount(game.PlayerLegal.MaxRaise), out _, chipColor, height: 38, fontSize: 19);
         var stepper = Group(sizing, "Stepper", vertical: false, spacing: 8, padding: 0, null);
         minusButton = AddButton(stepper, "–", 70, () => SetAmount(amount - 1), out _, chipColor, height: 46, fontSize: 28);
         var amountBox = new GameObject("Amount", typeof(RectTransform), typeof(Image), typeof(LayoutElement));

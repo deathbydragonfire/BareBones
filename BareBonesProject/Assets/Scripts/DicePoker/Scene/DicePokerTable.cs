@@ -33,13 +33,23 @@ public class DicePokerTable : MonoBehaviour
     [Tooltip("Distance between neighbouring dice in a row, centre to centre.")]
     [SerializeField] float diceSpacing = 0.2f;
     [Tooltip("Distance from the table's middle to your row of dice.")]
-    [SerializeField] float playerRowDistance = 0.38f;
+    [SerializeField] float playerRowDistance = 0.98f;
     [Tooltip("Distance from the table's middle to the computer's row of dice.")]
-    [SerializeField] float computerRowDistance = 0.6f;
-    [Tooltip("How far a locked die slides toward the middle.")]
-    [SerializeField] float lockSlide = 0.22f;
+    [SerializeField] float computerRowDistance = 0.94f;
+    [Tooltip("How far one of your locked dice slides toward the middle.")]
+    [SerializeField] float playerLockSlide = 0.54f;
+    [Tooltip("How far one of the computer's locked (revealed) dice slides toward the middle.")]
+    [SerializeField] float computerLockSlide = 0.27f;
     [Tooltip("How far your die lifts when the pointer is over it while you choose locks.")]
     [SerializeField] float hoverLift = 0.03f;
+    [Tooltip("Height of the DM screens above the table top. Dice moving across the table hop over this.")]
+    [SerializeField] float screenHeight = 0.458f;
+    [Tooltip("Gap between a hopping die's underside and the top of the DM screen.")]
+    [SerializeField] float screenHopMargin = 0.05f;
+    [Tooltip("Distance from the table's middle to the middle panel of your DM screen. Dice crossing it hop over.")]
+    [SerializeField] float playerScreenDistance = 0.786f;
+    [Tooltip("Distance from the table's middle to the middle panel of the computer's DM screen.")]
+    [SerializeField] float computerScreenDistance = 0.810f;
     [Tooltip("Delay between dice of one handful leaving the hand, in seconds.")]
     [SerializeField] float rollStagger = 0.05f;
 
@@ -48,9 +58,13 @@ public class DicePokerTable : MonoBehaviour
              "The computer throws from the mirrored spot.")]
     [SerializeField] Vector3 throwFrom = new Vector3(0.3f, 0.35f, -1.6f);
     [Tooltip("Size of the patch around each row where thrown dice land (across, toward the middle) before sliding into line.")]
-    [SerializeField] Vector2 landingArea = new Vector2(1.15f, 0.4f);
-    [Tooltip("How far past the row (toward the middle) the landing patch is centred.")]
-    [SerializeField] float landingPastRow = 0.06f;
+    [SerializeField] Vector2 landingArea = new Vector2(0.8f, 0.12f);
+    [Tooltip("How far past the row (toward the middle) the landing patch is centred. Negative centres it on the " +
+             "thrower's side of the row, which keeps thrown dice inside the DM screen's pocket.")]
+    [SerializeField] float landingPastRow = -0.06f;
+    [Tooltip("Least distance, left to right, between two thrown dice where they land. A little over a die's width, so " +
+             "they never touch while landing or sliding into line.")]
+    [SerializeField] float landingGap = 0.16f;
     [Tooltip("Seconds after you throw before the computer throws.")]
     [SerializeField] float computerThrowDelay = 0.35f;
     [Tooltip("Seconds a handful of dice lies where it landed, once every die has stopped, before they slide into line.")]
@@ -74,11 +88,11 @@ public class DicePokerTable : MonoBehaviour
     [Tooltip("Columns side by side in the pot before a new row starts. The pot is centred both ways.")]
     [SerializeField] int potColumnsPerRow = 8;
     [Tooltip("Where your coins sit.")]
-    [SerializeField] Vector3 playerStackPosition = new Vector3(0.75f, 0f, -0.4f);
+    [SerializeField] Vector3 playerStackPosition = new Vector3(0.875f, 0f, -0.809f);
     [Tooltip("Where the computer's coins sit.")]
-    [SerializeField] Vector3 computerStackPosition = new Vector3(-0.75f, 0f, 0.6f);
+    [SerializeField] Vector3 computerStackPosition = new Vector3(-0.864f, 0f, 0.788f);
     [Tooltip("Where the pot sits.")]
-    [SerializeField] Vector3 potPosition = new Vector3(0f, 0f, 0.12f);
+    [SerializeField] Vector3 potPosition = new Vector3(0.04f, 0f, 0.047f);
 
     [Header("Coin movement")]
     [Tooltip("Seconds for one coin to fly from a stack into the pot.")]
@@ -244,6 +258,11 @@ public class DicePokerTable : MonoBehaviour
         if (r != null) dieHalfHeight = r.bounds.extents.y / tableTop.lossyScale.y;
         for (int i = 0; i < Dice; i++)
         {
+            // Dice that cross the DM screens (locking, unlocking, being picked up) hop over them.
+            playerDice[i].HopClearHeight = screenHeight + dieHalfHeight + screenHopMargin;
+            computerDice[i].HopClearHeight = screenHeight + dieHalfHeight + screenHopMargin;
+            playerDice[i].HopNeeded = (a, b) => CrossesScreen(true, a, b);
+            computerDice[i].HopNeeded = (a, b) => CrossesScreen(false, a, b);
             playerDice[i].Place(RestPosition(true, i, false, false), 0f);
             computerDice[i].Place(RestPosition(false, i, false, false), 180f);
             playerDice[i].ShowValue(1 + i);
@@ -262,7 +281,20 @@ public class DicePokerTable : MonoBehaviour
         go.transform.localScale = Vector3.one * diceScale;
         var view = go.GetComponent<DieView>();
         view.CenterModel();
+        UseTablePropsLayer(go);
         return view;
+    }
+
+    /// <summary>
+    /// Puts every renderer under <paramref name="go"/> on the "Table Props" rendering layer. The candle lights and
+    /// shadows the table props; the far-off cave light is set to light them but not take shadows from them, so they
+    /// don't throw long smeared shadows across the table. Does nothing if the project has no such layer.
+    /// </summary>
+    static void UseTablePropsLayer(GameObject go)
+    {
+        int index = RenderingLayerMask.NameToRenderingLayer("Table Props");
+        if (index < 0) return;
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.renderingLayerMask = 1u << index;
     }
 
     /// <summary>
@@ -272,39 +304,33 @@ public class DicePokerTable : MonoBehaviour
     void ThrowDice(bool player, bool[] which, System.Func<int, int> value, float delay)
     {
         var dice = player ? playerDice : computerDice;
-        var taken = new List<Vector3>();
-        for (int i = 0; i < Dice; i++)
-            if (!which[i]) taken.Add(RestPosition(player, i, player ? IsLocked(i) : computerLocked[i], false));
-
         Vector3 Mirror(Vector3 p) => player ? p : new Vector3(-p.x, p.y, -p.z);
         float row = player ? playerRowDistance : computerRowDistance;
-        float clearance = diceSpacing * 0.85f;
         var throwing = new List<int>();
         for (int i = 0; i < Dice; i++)
             if (which[i]) throwing.Add(i);
+        int n = throwing.Count;
 
+        // Random spots across the patch, but always at least landingGap apart left to right. Matched to the dice in
+        // the same left-to-right order, every die then slides into line without touching another: both the landing
+        // spots and the row slots keep that gap, so every point in between does too. (Locked dice sit past the
+        // screen, out of the way.)
+        float gap = n > 1 ? Mathf.Min(landingGap, landingArea.x / (n - 1)) : 0f;
+        float slack = Mathf.Max(0f, landingArea.x - (n - 1) * gap);
+        var xs = new List<float>();
+        for (int k = 0; k < n; k++) xs.Add(Random.Range(0f, slack));
+        xs.Sort();
         var spots = new List<Vector3>();
-        foreach (int i in throwing)
-        {
-            Vector3 landing = RestPosition(player, i, false, false);
-            for (int tries = 0; tries < 40; tries++)
-            {
-                var spot = Mirror(new Vector3(
-                    Random.Range(-landingArea.x, landingArea.x) / 2f,
-                    dieHalfHeight,
-                    -(row - landingPastRow) + Random.Range(-landingArea.y, landingArea.y) / 2f));
-                bool clear = true;
-                foreach (var t in taken)
-                    if ((new Vector2(t.x, t.z) - new Vector2(spot.x, spot.z)).magnitude < clearance) { clear = false; break; }
-                if (!clear) continue;
-                landing = spot;
-                break;
-            }
-            taken.Add(landing);
-            spots.Add(landing);
-        }
-
-        // Match spots to dice left to right, so each die slides into line without crossing another's path.
+        for (int k = 0; k < n; k++)
+            spots.Add(Mirror(new Vector3(
+                xs[k] + k * gap - landingArea.x / 2f,
+                dieHalfHeight,
+                -(row - landingPastRow) + Random.Range(-landingArea.y, landingArea.y) / 2f)));
+        // Same for where they leave the hand, so their flights fan out without crossing.
+        var hand = new List<float>();
+        for (int k = 0; k < n; k++) hand.Add(Random.Range(-0.08f, 0.08f));
+        hand.Sort();
+        // Spots, hand offsets and dice are all matched in ascending table x.
         spots.Sort((a, b) => a.x.CompareTo(b.x));
         var handful = handfuls[player ? 0 : 1];
         handful.StillSince = -1f;
@@ -313,7 +339,7 @@ public class DicePokerTable : MonoBehaviour
         {
             int i = throwing[k];
             // A handful leaves the hand together, fanned out a little.
-            Vector3 from = Mirror(throwFrom + new Vector3(Random.Range(-0.08f, 0.08f), Random.Range(-0.03f, 0.03f), Random.Range(-0.05f, 0.05f)));
+            Vector3 from = Mirror(throwFrom + new Vector3(player ? hand[k] : -hand[k], Random.Range(-0.03f, 0.03f), Random.Range(-0.05f, 0.05f)));
             dice[i].Throw(value(i), from, spots[k], delay + Random.Range(0, throwing.Count) * rollStagger);
             if (!handful.Dice.Contains(dice[i])) handful.Dice.Add(dice[i]);
         }
@@ -346,10 +372,18 @@ public class DicePokerTable : MonoBehaviour
         return kept != null ? kept[i] : pendingKeep[i];
     }
 
+    /// <summary>True when a move from a to b (table-top space) goes from one side of that seat's DM screen to the other.</summary>
+    bool CrossesScreen(bool player, Vector3 a, Vector3 b)
+    {
+        float d = player ? playerScreenDistance : computerScreenDistance;
+        float za = player ? -a.z : a.z, zb = player ? -b.z : b.z;
+        return (za - d) * (zb - d) < 0f;
+    }
+
     Vector3 RestPosition(bool player, int i, bool locked, bool lifted)
     {
         float x = (i - (Dice - 1) / 2f) * diceSpacing;
-        float z = (player ? playerRowDistance : computerRowDistance) - (locked ? lockSlide : 0f);
+        float z = (player ? playerRowDistance : computerRowDistance) - (locked ? (player ? playerLockSlide : computerLockSlide) : 0f);
         float y = dieHalfHeight + (lifted ? hoverLift : 0f);
         // The computer's row is mirrored, so its first die is on its own left.
         return player ? new Vector3(x, y, -z) : new Vector3(-x, y, z);
@@ -435,9 +469,15 @@ public class DicePokerTable : MonoBehaviour
         bool choosing = v.Legal.CanLock;
         for (int i = 0; i < Dice; i++)
         {
-            bool locked = kept != null ? kept[i] : pendingKeep[i];
+            // At the showdown every die goes out to the revealed rows.
+            bool locked = shownShowdown || (kept != null ? kept[i] : pendingKeep[i]);
             playerDice[i].SetRestPosition(RestPosition(true, i, locked, choosing && hovered == i), false);
-            computerDice[i].SetRestPosition(RestPosition(false, i, computerLocked[i], false), false);
+            computerDice[i].SetRestPosition(RestPosition(false, i, shownShowdown || computerLocked[i], false), false);
+            if (shownShowdown)
+            {
+                playerDice[i].Release();
+                computerDice[i].Release();
+            }
         }
     }
 
@@ -494,6 +534,7 @@ public class DicePokerTable : MonoBehaviour
         wrapper.localScale = Vector3.one * coinScale;
         coinThickness = Mathf.Abs(size.y) * coinScale;
         coinDiameter = Mathf.Max(Mathf.Abs(size.x), Mathf.Abs(size.z)) * coinScale;
+        UseTablePropsLayer(wrapper.gameObject); // every coin is a copy of this, so they all inherit it
         wrapper.gameObject.SetActive(false);
         coinTemplate = wrapper;
     }
