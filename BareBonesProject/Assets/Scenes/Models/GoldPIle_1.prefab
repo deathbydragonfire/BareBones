@@ -84,7 +84,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 29fcb1fad882d5c4f971efefec8ca5d2, type: 2}
+  - {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -160,6 +160,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 25.231
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -222,6 +226,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8879636263603697999, guid: 8d2c398f5f55c82418c419ab4e32f400, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -280,6 +288,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5604658518972044446, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 6326420987526443307, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
       propertyPath: m_Name
       value: coinPile (3)
@@ -346,6 +358,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -0.635
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -408,6 +424,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -27.974
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -466,6 +486,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6537538524970746519, guid: a5fba40e87648b941a08a53c5a0477e6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 8581236537755418246, guid: a5fba40e87648b941a08a53c5a0477e6, type: 3}
       propertyPath: m_Name
       value: cStack2 (1)
@@ -532,6 +556,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 7.512
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -594,6 +622,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 32.179
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -656,6 +688,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 31.831
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -714,6 +750,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 4.212
       objectReference: {fileID: 0}
+    - target: {fileID: 5604658518972044446, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 6326420987526443307, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
       propertyPath: m_Name
       value: coinPile
@@ -776,6 +816,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5604658518972044446, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 6326420987526443307, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
       propertyPath: m_Name
       value: coinPile (2)
@@ -838,6 +882,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6537538524970746519, guid: a5fba40e87648b941a08a53c5a0477e6, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 8581236537755418246, guid: a5fba40e87648b941a08a53c5a0477e6, type: 3}
       propertyPath: m_Name
       value: cStack2
@@ -904,6 +952,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -9.064
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -966,6 +1018,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 32.179
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1028,6 +1084,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: -15.233
       objectReference: {fileID: 0}
+    - target: {fileID: 3768040431113677334, guid: 7a2509b611253c84d9b376b545c36b49, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1086,6 +1146,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5604658518972044446, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     - target: {fileID: 6326420987526443307, guid: b68363c4ba3e151498eb4da98710c71b, type: 3}
       propertyPath: m_Name
       value: coinPile (1)
@@ -1152,6 +1216,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8879636263603697999, guid: 8d2c398f5f55c82418c419ab4e32f400, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1214,6 +1282,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8879636263603697999, guid: 8d2c398f5f55c82418c419ab4e32f400, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0d4736dae60a0b940af5d6a450abfea2, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
