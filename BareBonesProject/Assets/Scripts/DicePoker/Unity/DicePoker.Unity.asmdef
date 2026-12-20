@@ -2,7 +2,8 @@
     "name": "DicePoker.Unity",
     "rootNamespace": "DicePoker.Unity",
     "references": [
-        "DicePoker.Core"
+        "DicePoker.Core",
+        "BareBones.Audio"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

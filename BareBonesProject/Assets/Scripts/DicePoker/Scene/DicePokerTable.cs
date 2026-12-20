@@ -35,7 +35,7 @@ public class DicePokerTable : MonoBehaviour
     [Tooltip("Distance from the table's middle to your row of dice.")]
     [SerializeField] float playerRowDistance = 0.98f;
     [Tooltip("Distance from the table's middle to the computer's row of dice.")]
-    [SerializeField] float computerRowDistance = 0.94f;
+    [SerializeField] float computerRowDistance = 0.74f;
     [Tooltip("How far one of your locked dice slides toward the middle.")]
     [SerializeField] float playerLockSlide = 0.54f;
     [Tooltip("How far one of the computer's locked (revealed) dice slides toward the middle.")]
@@ -49,7 +49,7 @@ public class DicePokerTable : MonoBehaviour
     [Tooltip("Distance from the table's middle to the middle panel of your DM screen. Dice crossing it hop over.")]
     [SerializeField] float playerScreenDistance = 0.786f;
     [Tooltip("Distance from the table's middle to the middle panel of the computer's DM screen.")]
-    [SerializeField] float computerScreenDistance = 0.810f;
+    [SerializeField] float computerScreenDistance = 0.610f;
     [Tooltip("Delay between dice of one handful leaving the hand, in seconds.")]
     [SerializeField] float rollStagger = 0.05f;
 
@@ -90,7 +90,7 @@ public class DicePokerTable : MonoBehaviour
     [Tooltip("Where your coins sit.")]
     [SerializeField] Vector3 playerStackPosition = new Vector3(0.875f, 0f, -0.809f);
     [Tooltip("Where the computer's coins sit.")]
-    [SerializeField] Vector3 computerStackPosition = new Vector3(-0.864f, 0f, 0.788f);
+    [SerializeField] Vector3 computerStackPosition = new Vector3(-0.864f, 0f, 0.588f);
     [Tooltip("Where the pot sits.")]
     [SerializeField] Vector3 potPosition = new Vector3(0.04f, 0f, 0.047f);
 
@@ -331,6 +331,12 @@ public class DicePokerTable : MonoBehaviour
             ? tableTop.InverseTransformPoint(ComputerThrowPoint.position)
             : Mirror(throwFrom);
         if (n > 0) DiceThrowStarting?.Invoke(player, tableTop.TransformPoint(origin), delay);
+        // One dice-roll sound per handful, timed to when the first die leaves the hand.
+        if (n > 0)
+        {
+            if (delay <= 0f) SfxManager.Play("DiceRoll");
+            else StartCoroutine(PlayDiceRollAfter(delay));
+        }
 
         // Random spots across the patch, but always at least landingGap apart left to right. Matched to the dice in
         // the same left-to-right order, every die then slides into line without touching another: both the landing
@@ -364,6 +370,12 @@ public class DicePokerTable : MonoBehaviour
             dice[i].Throw(value(i), from, spots[k], delay + Random.Range(0, throwing.Count) * rollStagger);
             if (!handful.Dice.Contains(dice[i])) handful.Dice.Add(dice[i]);
         }
+    }
+
+    System.Collections.IEnumerator PlayDiceRollAfter(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SfxManager.Play("DiceRoll");
     }
 
     void UpdateHandfuls()

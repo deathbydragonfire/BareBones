@@ -145,11 +145,21 @@ namespace DicePoker.Unity
         void Changed(GameState before)
         {
             if (before != null && before.Phase != Phase.HandOver && state.Phase == Phase.HandOver)
+            {
                 HandEnded?.Invoke(state.Result);
+                PlayResultSfx(state.Result);
+            }
             if (before != null && before.Phase != Phase.GameOver && state.Phase == Phase.GameOver && state.GameWinner.HasValue)
                 GameEnded?.Invoke(state.GameWinner.Value);
             StateChanged?.Invoke(PlayerView);
             WakeBot();
+        }
+
+        /// <summary>Sound effects for a finished hand: the pirate laughs when he wins, screams when the player wins.</summary>
+        static void PlayResultSfx(HandResult result)
+        {
+            if (result == null || !result.Winner.HasValue) return; // tie: no reaction
+            SfxManager.Play(result.Winner.Value == Computer ? "Laugh" : "PlayerWin");
         }
 
         bool BotIsDue()

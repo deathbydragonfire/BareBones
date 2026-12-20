@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d36e1f8b8c10b4243ab8eab85d63535f, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: BareBones.Audio::SfxLibrary
+  events:
+  - eventName: Laugh
+    clips:
+    - {fileID: 8300000, guid: 8bf4b1b446fe6294b91c59551579ab26, type: 3}
+    - {fileID: 8300000, guid: cbbf8a6a37743e546aca414ddefde79e, type: 3}
+    - {fileID: 8300000, guid: 39b61af8a0ce30f4484d807b09a1c325, type: 3}
+    - {fileID: 8300000, guid: 264d7896332d28244b1da89720158c08, type: 3}
+    - {fileID: 8300000, guid: c80950c9add1e024292c4b727beb0040, type: 3}
+    - {fileID: 8300000, guid: e2c63b2189dfa154ea8906964303df77, type: 3}
+    volume: 1
+    pitchRange: {x: 0.95, y: 1.05}
+    cooldown: 0.05
+  - eventName: PlayerWin
+    clips:
+    - {fileID: 8300000, guid: 3731f98ba37c9db48bafde9fc54fac61, type: 3}
+    - {fileID: 8300000, guid: 3b18f37235ee93642bf1264daedf330e, type: 3}
+    volume: 1
+    pitchRange: {x: 0.95, y: 1.05}
+    cooldown: 0.05
+  - eventName: DiceRoll
+    clips:
+    - {fileID: 8300000, guid: 3c85ff1c26ce28c4c8a142d4999b7c1e, type: 3}
+    - {fileID: 8300000, guid: bdde61a3e3de8024a934461b0c8baa40, type: 3}
+    - {fileID: 8300000, guid: 9dfe3698fde7dfc4f9a9dbeae9ce5cf6, type: 3}
+    - {fileID: 8300000, guid: 045be12daf9a5bf41a242ab66058ce08, type: 3}
+    - {fileID: 8300000, guid: 4fe46fd6f164b404ebf251e7ad591c63, type: 3}
+    - {fileID: 8300000, guid: 7bb48c3bb2cb06b4498ec18c1065b553, type: 3}
+    - {fileID: 8300000, guid: b765180bb57455d46a54a88053301e6a, type: 3}
+    volume: 1
+    pitchRange: {x: 0.95, y: 1.05}
+    cooldown: 0.05
