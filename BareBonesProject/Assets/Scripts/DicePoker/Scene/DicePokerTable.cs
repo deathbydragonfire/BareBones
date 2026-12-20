@@ -149,6 +149,22 @@ public class DicePokerTable : MonoBehaviour
     public DicePokerGame Game => game;
     /// <summary>Fired when you mark or unmark a die to lock.</summary>
     public event System.Action LocksChanged;
+    /// <summary>
+    /// Fired when a handful of dice is about to be thrown: whether it's the player's, the world-space point the dice
+    /// leave from, and the seconds until the first die leaves. E.g. to animate a character's hands.
+    /// </summary>
+    public event System.Action<bool, Vector3, float> DiceThrowStarting;
+    /// <summary>
+    /// Optional: where the computer's dice leave its hand. Null = the mirror of <see cref="throwFrom"/>.
+    /// Set by a character that rolls the dice itself (e.g. <c>SkeletonController</c>).
+    /// </summary>
+    public Transform ComputerThrowPoint { get; set; }
+    /// <summary>Seconds after you throw before the computer's dice leave its hand. A character can lengthen this to fit its gesture.</summary>
+    public float ComputerThrowDelay
+    {
+        get => computerThrowDelay;
+        set => computerThrowDelay = Mathf.Max(0f, value);
+    }
 
     /// <summary>Wires the table up from code (used by <see cref="DicePokerBootstrap"/>).</summary>
     public void Configure(DicePokerGame game, DicePokerAssets assets, Transform tableTop, CameraViewController cameraViews)
@@ -310,6 +326,11 @@ public class DicePokerTable : MonoBehaviour
         for (int i = 0; i < Dice; i++)
             if (which[i]) throwing.Add(i);
         int n = throwing.Count;
+        // Where the handful leaves the hand (table-top space): throwFrom, or the computer's own throw point if set.
+        Vector3 origin = !player && ComputerThrowPoint != null
+            ? tableTop.InverseTransformPoint(ComputerThrowPoint.position)
+            : Mirror(throwFrom);
+        if (n > 0) DiceThrowStarting?.Invoke(player, tableTop.TransformPoint(origin), delay);
 
         // Random spots across the patch, but always at least landingGap apart left to right. Matched to the dice in
         // the same left-to-right order, every die then slides into line without touching another: both the landing
@@ -339,7 +360,7 @@ public class DicePokerTable : MonoBehaviour
         {
             int i = throwing[k];
             // A handful leaves the hand together, fanned out a little.
-            Vector3 from = Mirror(throwFrom + new Vector3(player ? hand[k] : -hand[k], Random.Range(-0.03f, 0.03f), Random.Range(-0.05f, 0.05f)));
+            Vector3 from = origin + Mirror(new Vector3(player ? hand[k] : -hand[k], Random.Range(-0.03f, 0.03f), Random.Range(-0.05f, 0.05f)));
             dice[i].Throw(value(i), from, spots[k], delay + Random.Range(0, throwing.Count) * rollStagger);
             if (!handful.Dice.Contains(dice[i])) handful.Dice.Add(dice[i]);
         }
