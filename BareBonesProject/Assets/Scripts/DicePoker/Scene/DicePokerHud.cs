@@ -1,4 +1,3 @@
-using System.Linq;
 using DicePoker;
 using DicePoker.Unity;
 using UnityEngine;
@@ -41,6 +40,7 @@ public class DicePokerHud : MonoBehaviour
     RectTransform startBar, betBar, lockBar, nextBar, raiseGroup;
     Button foldButton, checkCallButton, minusButton, plusButton, potButton, allInButton, raiseButton;
     Button lockButton, nextButton;
+    Text saveHint;
     Text checkCallLabel, amountLabel, raiseLabel, lockLabel, nextLabel;
     CanvasGroup toastGroup;
 
@@ -94,6 +94,7 @@ public class DicePokerHud : MonoBehaviour
             betBar.gameObject.SetActive(false);
             lockBar.gameObject.SetActive(false);
             nextBar.gameObject.SetActive(false);
+            saveHint.gameObject.SetActive(false);
             return;
         }
         var legal = v.Legal;
@@ -118,11 +119,10 @@ public class DicePokerHud : MonoBehaviour
 
         // Locking
         lockBar.gameObject.SetActive(v.Phase == Phase.Lock);
-        int keeping = table != null ? table.PendingKeep.Count(k => k) : 0;
         lockButton.interactable = legal.CanLock && !lastRolling;
-        lockLabel.text = legal.CanLock
-            ? keeping == 0 ? "Re-roll all five" : keeping == 5 ? "Keep all five" : $"Lock in {keeping}, re-roll {5 - keeping}"
-            : "Locked in";
+        lockLabel.text = legal.CanLock ? "Reroll" : "Locked in";
+        // Hint sits just above the lock bar while you can still choose which dice to keep.
+        saveHint.gameObject.SetActive(v.Phase == Phase.Lock && legal.CanLock && !lastRolling);
 
         // Between hands
         nextBar.gameObject.SetActive(v.Phase == Phase.HandOver || v.Phase == Phase.GameOver);
@@ -229,6 +229,16 @@ public class DicePokerHud : MonoBehaviour
 
         nextBar = Bar(root, "Next bar");
         nextButton = AddButton(nextBar, "Next hand", 260, OnNext, out nextLabel, accent: true);
+
+        // Small hint just above the lock bar: how to keep dice.
+        saveHint = Label(root, "Save hint", 20, TextAnchor.MiddleCenter);
+        saveHint.text = "Click to save any dice";
+        var hintRect = saveHint.rectTransform;
+        hintRect.anchorMin = hintRect.anchorMax = new Vector2(0.5f, 0);
+        hintRect.pivot = new Vector2(0.5f, 0);
+        hintRect.anchoredPosition = new Vector2(0, 114);
+        hintRect.sizeDelta = new Vector2(600, 30);
+        saveHint.gameObject.SetActive(false);
 
         // Above the bars: rejected-action messages.
         var toast = new GameObject("Toast", typeof(RectTransform), typeof(CanvasGroup));
